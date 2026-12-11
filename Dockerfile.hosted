@@ -88,13 +88,13 @@ RUN pnpm build
 FROM python:3.12-slim-trixie@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159 AS runtime
 # The pinned base ships apt 3.0.3 (CVE-2026-109518, DSA-6607-1), zlib1g 1.3.1-1+b1
 # (CVE-2026-85091, CVE-2026-76844, LAB-2349), libzstd1 1.5.7+dfsg-1 (CVE-2026-124851,
-# LAB-2435) and OpenSSL 3.5.7-1~deb13u3 (CVE-2026-107494, CVE-2026-124709, LAB-2528); take the
-# trixie-security fixes until the digest above is bumped to a rebuild that already carries
-# apt >= 3.0.4, zlib1g >= 1.3.1-1+deb13u1, libzstd1 >= 1.5.7+dfsg-1+deb13u1 and
-# libssl3t64 >= 3.5.10-1~deb13u1.
+# LAB-2435), OpenSSL 3.5.7-1~deb13u3 (CVE-2026-107494, CVE-2026-124709, LAB-2528) and glibc
+# 2.41-12+deb13u4 (CVE-2026-136270, LAB-2546); take the trixie-security fixes until the digest
+# above is bumped to a rebuild that already carries apt >= 3.0.4, zlib1g >= 1.3.1-1+deb13u1,
+# libzstd1 >= 1.5.7+dfsg-1+deb13u1, libssl3t64 >= 3.5.10-1~deb13u1 and libc6 >= 2.41-12+deb13u6.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --only-upgrade apt libapt-pkg7.0 zlib1g libzstd1 \
-        libssl3t64 openssl openssl-provider-legacy \
+        libssl3t64 openssl openssl-provider-legacy libc6 libc-bin \
     && rm -rf /var/lib/apt/lists/*
 # Opt-in Tesseract (ADR 0016): not a Meta model, so only --build-arg PII_GUARD_TESSERACT=true
 # installs it, with the language packs plus OSD for orientation. The default OCR engine, Muse
