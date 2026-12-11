@@ -287,10 +287,13 @@ def test_serve_refuses_full_on_a_public_host(
 # --- AC4: timing with a fake upstream delay ------------------------------------------------
 
 # The upstream's delays are jumps of a virtual clock (LAB-1275), not sleeps: wall-clock bounds on
-# a few dozen ms flaked at 162-249 ms on loaded runners. DELAY is "seconds" of virtual time, far
-# above scheduling noise, so overhead < DELAY / 2 still fails by seconds if the gateway counts
-# the upstream's time as its own (or a real regression adds that much to its own work).
-DELAY = 2.0
+# a few dozen ms flaked at 162-249 ms on loaded runners. The gateway's own work is still real
+# time (30-100 ms here), and on a CPU-starved xdist runner it reached 1.78 s against the old
+# 2 s DELAY's 1 s bound (LAB-2547). Virtual time is free, so DELAY is set far above that noise:
+# overhead < DELAY / 2 still fails by 10+ s if the gateway counts the upstream's time as its own
+# (or a real regression adds that much to its own work), like the 20 s client-read test in
+# test_gateway_stream_timing.py.
+DELAY = 20.0
 OVERHEAD_BOUND_MS = DELAY * 1000 / 2
 
 
