@@ -62,11 +62,12 @@ FROM python:3.12-slim-trixie AS runtime
 # The base can lag trixie-security: zlib1g 1.3.1-1+b1 carries CVE-2026-85091 and CVE-2026-76844
 # (LAB-2349), libzstd1 1.5.7+dfsg-1 carries CVE-2026-124851 (LAB-2435), OpenSSL 3.5.9-1~deb13u1
 # carries CVE-2026-107494 and CVE-2026-124709 (LAB-2528) and glibc 2.41-12+deb13u5 carries
-# CVE-2026-136270 (LAB-2546), which the CI Trivy scan fails on. Take the fixes until the base
+# CVE-2026-136270 (LAB-2546), and shadow 1:4.17.4-2 (login.defs, passwd) carries CVE-2026-150246
+# (LAB-2552), which the CI Trivy scan fails on. Take the fixes until the base
 # image ships them.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 \
-        libssl3t64 openssl openssl-provider-legacy libc6 libc-bin \
+        libssl3t64 openssl openssl-provider-legacy libc6 libc-bin login.defs passwd \
     && rm -rf /var/lib/apt/lists/*
 
 # The text in images (a TAJ, a name) is read by Muse Spark Open by default (ADR 0016,
