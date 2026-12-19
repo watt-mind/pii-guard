@@ -7,6 +7,7 @@ is fictional (ADR 0005).
 
 from __future__ import annotations
 
+import gc
 import random
 import time
 
@@ -190,23 +191,25 @@ def _adversarial(name: str, fraction: float = 1.0) -> tuple[str, str]:
     return language, prefix + unit * int(repeats * fraction)
 
 
-def _scaling(run: object, name: str) -> tuple[float, float]:
-    """Best-of-2 time on the full input and on a quarter of it.
+def _scaling(run: object, name: str, rounds: int = 3) -> tuple[float, float]:
+    """Best CPU time on the full input and on a quarter of it, measured in alternation.
 
-    A runner's speed cancels out of the ratio: linear work grows about 4x from the quarter
-    to the full input, the quadratic scans this guards against about 16x. Absolute budgets
-    flaked on loaded CI runners (LAB-1748).
+    Linear work grows about 4x from the quarter to the full input, the quadratic scans this
+    guards against about 16x. Absolute budgets flaked on loaded CI runners (LAB-1748), and so
+    did a wall-clock ratio of the two sizes timed one after the other (LAB-2576): the parallel
+    test workers sharing the runner were busy during the full runs but not the quarter ones.
+    Process CPU time leaves out the time the worker waits for a core, the alternation exposes
+    both sizes to the same load, and the best of each size drops the rounds a burst slowed.
     """
-    times = []
-    for fraction in (0.25, 1.0):
-        language, text = _adversarial(name, fraction)
-        best = float("inf")
-        for _ in range(2):
-            t0 = time.perf_counter()
+    inputs = [_adversarial(name, fraction) for fraction in (0.25, 1.0)]
+    best = [float("inf"), float("inf")]
+    for _ in range(rounds):
+        for i, (language, text) in enumerate(inputs):
+            gc.collect()
+            t0 = time.process_time()
             run(text, language)  # type: ignore[operator]
-            best = min(best, time.perf_counter() - t0)
-        times.append(best)
-    return times[1], times[1] / max(times[0], 1e-3)
+            best[i] = min(best[i], time.process_time() - t0)
+    return best[1], best[1] / max(best[0], 1e-3)
 
 
 def _resolve(text: str, language: str) -> None:
