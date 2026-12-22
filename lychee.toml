@@ -14,5 +14,8 @@ exclude_path = ['ui/node_modules', 'node_modules', '.venv']
 max_retries = 3
 retry_wait_time = 5
 timeout = 20
-accept = ["100..=103", "200..=299", "429"]
+# 5xx is accepted: a server error says nothing about whether the link is dead, and the weekly
+# external run kept going red on one-off upstream outages (e.g. Zenodo 500 on 2026-12-07).
+# 404/410 and timeouts still fail.
+accept = ["100..=103", "200..=299", "429", "500..=504"]
 no_progress = true
