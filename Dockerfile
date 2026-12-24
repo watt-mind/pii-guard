@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # --- build: resolve dependencies and install the project into /app/.venv -----
-FROM ghcr.io/astral-sh/uv:0.13.7-python3.12-trixie-slim AS build
+FROM ghcr.io/astral-sh/uv:0.14.0-python3.12-trixie-slim AS build
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -25,7 +25,7 @@ ARG PII_GUARD_EXTRAS="ocr local-vision sam"
 # fetched at run time into a volume, never baked in.
 ARG PII_GUARD_SKIP_PACKAGES="torch transformers sentencepiece protobuf tokenizers safetensors \
 sympy mpmath networkx setuptools jinja2 markupsafe filelock fsspec \
-huggingface-hub hf-xet httpx2 httpcore2 truststore pyyaml regex tqdm \
+huggingface-hub hf-xet kernels tomlkit httpx2 httpcore2 truststore pyyaml regex tqdm \
 typer rich markdown-it-py mdurl pygments shellingham"
 
 # Dependencies first, so code changes don't invalidate this layer.
@@ -60,9 +60,14 @@ RUN mkdir -p /app/models \
 # --- runtime: Python and the virtualenv (Tesseract opt-in), as a non-root user -
 FROM python:3.12-slim-trixie AS runtime
 # The base can lag trixie-security: zlib1g 1.3.1-1+b1 carries CVE-2026-85091 and CVE-2026-76844
-# (LAB-2349), which the CI Trivy scan fails on. Take the fix until the base image ships it.
+# (LAB-2349), libzstd1 1.5.7+dfsg-1 carries CVE-2026-124851 (LAB-2435), OpenSSL 3.5.9-1~deb13u1
+# carries CVE-2026-107494 and CVE-2026-124709 (LAB-2528) and glibc 2.41-12+deb13u5 carries
+# CVE-2026-136270 (LAB-2546), and shadow 1:4.17.4-2 (login.defs, passwd) carries CVE-2026-150246
+# (LAB-2552), which the CI Trivy scan fails on. Take the fixes until the base
+# image ships them.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade zlib1g \
+    && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 \
+        libssl3t64 openssl openssl-provider-legacy libc6 libc-bin login.defs passwd \
     && rm -rf /var/lib/apt/lists/*
 
 # The text in images (a TAJ, a name) is read by Muse Spark Open by default (ADR 0016,
