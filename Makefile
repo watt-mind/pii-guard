@@ -1,4 +1,4 @@
-.PHONY: help setup lint format test test-all types gate serve check docker docker-smoke audit licences \
+.PHONY: help setup lint format test test-all types gate serve check docker docker-smoke audit audit-python licences \
 	pii-diff gitleaks links baselines openapi demo demo-traffic smoke smoke-fast smoke-harnesses bench wheel wheel-smoke
 
 # Hygiene (LAB-1254): `uv sync` once via `make setup` (or `make baselines` for that extra),
@@ -58,8 +58,11 @@ docker: ## build the container image
 docker-smoke: docker ## build, then check image size, healthcheck and one masked request
 	scripts/ci/docker_smoke.sh pii-guard:dev
 
-audit: ## known vulnerabilities in uv.lock (OSV) and the UI's production dependencies
-	uv audit --frozen --preview-features audit
+# PII Guard does not use Pillow's ImageMath division or modulo. Block again once OSV lists a fix (LAB-2600).
+audit-python:
+	uv audit --frozen --preview-features audit --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
+
+audit: audit-python ## known vulnerabilities in uv.lock (OSV) and the UI's production dependencies
 	cd ui && pnpm audit --prod --audit-level high
 
 licences: ## no GPL/AGPL runtime dependency (Python environment as installed, UI production)

@@ -25,7 +25,7 @@ ARG PII_GUARD_EXTRAS="ocr local-vision sam"
 # fetched at run time into a volume, never baked in.
 ARG PII_GUARD_SKIP_PACKAGES="torch transformers sentencepiece protobuf tokenizers safetensors \
 sympy mpmath networkx setuptools jinja2 markupsafe filelock fsspec \
-huggingface-hub hf-xet httpx2 httpcore2 truststore pyyaml regex tqdm \
+huggingface-hub hf-xet kernels tomlkit httpx2 httpcore2 truststore pyyaml regex tqdm \
 typer rich markdown-it-py mdurl pygments shellingham"
 
 # Dependencies first, so code changes don't invalidate this layer.
