@@ -58,7 +58,7 @@ RUN mkdir -p /app/models \
     fi
 
 # --- runtime: Python and the virtualenv (Tesseract opt-in), as a non-root user -
-FROM python:3.12-slim-trixie AS runtime
+FROM python:3.15-slim-trixie AS runtime
 # The base can lag trixie-security: zlib1g 1.3.1-1+b1 carries CVE-2026-85091 and CVE-2026-76844
 # (LAB-2349), libzstd1 1.5.7+dfsg-1 carries CVE-2026-124851 (LAB-2435), OpenSSL 3.5.9-1~deb13u1
 # carries CVE-2026-107494 and CVE-2026-124709 (LAB-2528) and glibc 2.41-12+deb13u5 carries

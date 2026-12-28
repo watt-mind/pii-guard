@@ -66,7 +66,7 @@ RUN --mount=type=bind,from=ner-model,source=/app/models/ner,target=/tmp/ner-pinn
     && test "$(ls -A /app/models | tr '\n' ' ')" = "ner " \
     && diff -r --no-dereference /tmp/ner-pinned /app/models/ner
 
-FROM node:26-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072 AS ui-build
+FROM node:26-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS ui-build
 WORKDIR /ui
 RUN npm install --global pnpm@12.10.1
 COPY ui/package.json ui/pnpm-lock.yaml ui/pnpm-workspace.yaml ./
@@ -85,7 +85,7 @@ ENV VITE_PII_GUARD_MODE=api VITE_PII_GUARD_HOSTED=true VITE_PII_GUARD_ROBOTS=$VI
     VITE_PII_GUARD_DEMO_VIDEO_URL=$VITE_PII_GUARD_DEMO_VIDEO_URL VITE_PII_GUARD_DEMO_VIDEO_POSTER=$VITE_PII_GUARD_DEMO_VIDEO_POSTER
 RUN pnpm build
 
-FROM python:3.12-slim-trixie@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159 AS runtime
+FROM python:3.15-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS runtime
 # The pinned base ships apt 3.0.3 (CVE-2026-109518, DSA-6607-1), zlib1g 1.3.1-1+b1
 # (CVE-2026-85091, CVE-2026-76844, LAB-2349), libzstd1 1.5.7+dfsg-1 (CVE-2026-124851,
 # LAB-2435), OpenSSL 3.5.7-1~deb13u3 (CVE-2026-107494, CVE-2026-124709, LAB-2528) and glibc
